@@ -5,7 +5,7 @@ with pkgs; [
   unstable.typst
   unstable.tinymist
   quarto
-  julia
+  julia-bin
 
   # Docs & writing
   hugo

@@ -28,14 +28,15 @@ vim.api.nvim_create_autocmd('LspAttach', {
 })
 
 local lsps = {
-  { 'rust_analyzer' },
-  { 'pyright' },
-  { 'ts_ls' },
-  { 'clangd' },
-  { 'gopls' },
-  { 'solidity_ls' },
-  { 'jdtls'},
-  {
+  { 'rust_analyzer' }, -- rust
+  { 'pyright' },       -- python
+  { 'ts_ls' },         -- typescript
+  { 'clangd' },        -- c/cpp
+  { 'gopls' },         -- golang
+  { 'solidity_ls' },   -- solidity
+  { 'jdtls'},          -- java
+  { 'julials' },       -- julia
+  {                    -- lua
     'lua_ls', {
       settings = {
         Lua = {
@@ -44,7 +45,7 @@ local lsps = {
       },
     }
   },
-  {
+  {                    -- typst
     'tinymist', {
       settings = {
         formatterMode = 'typstyle',
