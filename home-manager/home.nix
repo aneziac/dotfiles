@@ -86,7 +86,7 @@ in {
       brightnessctl
 
       (pkgs.writeShellScriptBin "sioyek" ''
-        exec ${nixglPkgs.nixGLIntel}/bin/nixGLIntel ${pkgs.sioyek}/bin/sioyek "$@"
+        exec ${nixglPkgs.nixGLNvidia}/bin/nixGLNvidia-${nixglPkgs.nvidiaDrivers.version} ${pkgs.sioyek}/bin/sioyek "$@"
       '')
     ]
 
