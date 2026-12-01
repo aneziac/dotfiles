@@ -73,6 +73,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 })
 
 require 'plugins.treesitter'
+require 'plugins.indent'
 require 'plugins.lsp'
 require 'plugins.rocq'
 require 'plugins.debug'

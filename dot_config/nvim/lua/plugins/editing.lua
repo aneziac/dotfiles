@@ -15,8 +15,32 @@ local npairs = require('nvim-autopairs')
 local Rule = require('nvim-autopairs.rule')
 
 npairs.setup({})
-npairs.add_rule(Rule('$', '$', { 'typst', 'tex', 'latex', 'markdown', 'quarto' })
-  :with_move(function(opts) return opts.char == '$' end))
+
+-- Split `$|$` onto three lines with the closing `$` in the same column as the
+-- opening one and the cursor one shiftwidth deeper. Done by hand so it also
+-- works in filetypes without a math-aware indentexpr (e.g. plaintex).
+local function indent_to(width)
+  if vim.bo.expandtab then return string.rep(' ', width) end
+  local ts = vim.bo.tabstop
+  return string.rep('\t', math.floor(width / ts)) .. string.rep(' ', width % ts)
+end
+
+function _G.__npairs_dollar_cr()
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local line = vim.api.nvim_get_current_line()
+  local dollar_col = vim.fn.strdisplaywidth(line:sub(1, col - 1))
+  local inner = indent_to(dollar_col + vim.fn.shiftwidth())
+  vim.api.nvim_buf_set_lines(0, row - 1, row, true, {
+    line:sub(1, col),
+    inner,
+    indent_to(dollar_col) .. line:sub(col + 1),
+  })
+  vim.api.nvim_win_set_cursor(0, { row + 1, #inner })
+end
+
+npairs.add_rule(Rule('$', '$', { 'typst', 'tex', 'plaintex', 'latex', 'markdown', 'quarto' })
+  :with_move(function(opts) return opts.char == '$' end)
+  :replace_map_cr(function() return '<C-g>u<CMD>lua _G.__npairs_dollar_cr()<CR>' end))
 
 -- Mini
 require('mini.ai').setup({
