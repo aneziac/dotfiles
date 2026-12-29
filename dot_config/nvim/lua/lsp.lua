@@ -53,7 +53,16 @@ local lsps = {
         semanticTokens = 'disable',
       },
     }
-  }
+  },
+  {
+    'matlab_ls', {
+      settings = {
+        MATLAB = {
+          installPath = '/Applications/MATLAB_R2026b.app'
+        }
+      }
+    }
+  },
 }
 
 for _, lsp in pairs(lsps) do

@@ -65,6 +65,7 @@ in {
       ngrok
       timewarrior
       hostess
+      yazi
 
       # Misc
       fastfetch
