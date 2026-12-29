@@ -6,8 +6,10 @@ keyboards
 # Personal systems
 
 {{ if eq .chezmoi.os "darwin" }}
+.local/bin/nvidia-repin
 .config/i3
 .config/picom
+.config/pipewire
 .config/polybar
 .config/rofi
 .config/gtk-3.0
@@ -27,11 +29,13 @@ wallpapers
 {{ end }}
 
 {{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "arch") }}
+.local/bin/nvidia-repin
 .aerospace.toml
 .Brewfile
 .config/i3
 .config/sketchybar
 .config/picom
+.config/pipewire
 .config/polybar
 .config/rofi
 .config/gtk-3.0
@@ -44,11 +48,13 @@ wallpapers
 # Remote linux systems
 
 {{ if and (eq .chezmoi.os "linux") (ne .chezmoi.osRelease.id "linuxmint") (ne .chezmoi.osRelease.id "arch") }}
+.local/bin/nvidia-repin
 wallpapers
 .aerospace.toml
 .Brewfile
 .config/i3
 .config/picom
+.config/pipewire
 .config/polybar
 .config/rofi
 .config/sketchybar

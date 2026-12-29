@@ -1,7 +1,7 @@
 { config, pkgs, lib, mySystem, isDesktop, username, self, nixglPkgs ? null, ... }:
 
 let
-  isDarwin = pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
   isMint = mySystem == "mint";
 
@@ -32,6 +32,9 @@ in {
       lgt = "lazygit";
       ldk = "lazydocker";
       dsh = "nix develop";
+    } // lib.optionalAttrs isMint {
+      # Re-pin nixGL to the loaded NVIDIA driver (no-op if unchanged), then switch.
+      hms = "nvidia-repin && home-manager switch --flake ~/.local/share/chezmoi#mint --impure";
     } // lib.optionalAttrs (!isDarwin) {
       bat = "batcat";
     };
@@ -86,6 +89,10 @@ in {
       brightnessctl
 
       (pkgs.writeShellScriptBin "sioyek" ''
+        if ! grep -q " ${nixglPkgs.nvidiaDrivers.version} " /proc/driver/nvidia/version 2>/dev/null; then
+          echo "sioyek wrapper: nixGL pinned to NVIDIA ${nixglPkgs.nvidiaDrivers.version}, but the loaded driver differs." >&2
+          echo "  Run \`hms\` (nvidia-repin + home-manager switch) to fix." >&2
+        fi
         exec ${nixglPkgs.nixGLNvidia}/bin/nixGLNvidia-${nixglPkgs.nvidiaDrivers.version} ${pkgs.sioyek}/bin/sioyek "$@"
       '')
     ]

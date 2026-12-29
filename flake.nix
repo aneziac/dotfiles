@@ -48,20 +48,21 @@
             isDesktop = true;
             username = "nate";
             inherit self;
-            # nixGLNvidia can't auto-detect the driver in pure eval, so pin it.
-            # Must match /proc/driver/nvidia/version; update after driver upgrades
-            # (hash: nix-prefetch-url https://download.nvidia.com/XFree86/Linux-x86_64/<v>/NVIDIA-Linux-x86_64-<v>.run).
+            # nixGLNvidia can't auto-detect the driver in pure eval, so pin it in
+            # .nvidia-driver.json. `nvidia-repin` (or the `hms` alias) refreshes the
+            # pin from /proc/driver/nvidia/version after apt upgrades the driver.
             # nixGL still passes `kernel = null` to nvidia_x11.override, which current
             # nixpkgs rejects; strip it until upstream fixes it.
             nixglPkgs =
               let
                 pkgs = import nixpkgs { system = "x86_64-linux"; config.allowUnfree = true; };
+                nvidiaPin = builtins.fromJSON (builtins.readFile ./.nvidia-driver.json);
                 nixGLSrc = builtins.toFile "nixGL.nix" (builtins.replaceStrings
                   [ "kernel = null;" ] [ "" ]
                   (builtins.readFile "${nixgl}/nixGL.nix"));
               in pkgs.callPackage nixGLSrc {
-                nvidiaVersion = "580.178.04";
-                nvidiaHash = "1yfnnsj3zwbj3rjssizala38244v2v8k7bjidxicpzsvwipahxar";
+                nvidiaVersion = nvidiaPin.version;
+                nvidiaHash = nvidiaPin.hash;
                 enable32bits = false;
               };
           };

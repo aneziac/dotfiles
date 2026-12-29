@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Re-pin nixGL (see flake.nix) to the NVIDIA driver currently loaded by the kernel.
+# No-op if the pin already matches. Run before `home-manager switch` (or use `hms`).
+set -euo pipefail
+
+repo="${DOTFILES:-$HOME/.local/share/chezmoi}"
+pin="$repo/.nvidia-driver.json"
+
+current=$(sed -nE 's/.*Kernel Module +([0-9.]+) .*/\1/p' /proc/driver/nvidia/version 2>/dev/null || true)
+if [[ -z "$current" ]]; then
+  echo "nvidia-repin: no NVIDIA kernel module loaded" >&2
+  exit 1
+fi
+
+pinned=$(sed -nE 's/.*"version": *"([^"]+)".*/\1/p' "$pin" 2>/dev/null || true)
+if [[ "$current" == "$pinned" ]]; then
+  echo "nvidia-repin: already pinned to $current"
+  exit 0
+fi
+
+echo "nvidia-repin: ${pinned:-none} -> $current, prefetching driver..."
+url="https://download.nvidia.com/XFree86/Linux-x86_64/$current/NVIDIA-Linux-x86_64-$current.run"
+hash=$(nix-prefetch-url --type sha256 "$url")
+
+cat > "$pin" <<EOF
+{
+  "version": "$current",
+  "hash": "$hash"
+}
+EOF
+echo "nvidia-repin: wrote $pin"

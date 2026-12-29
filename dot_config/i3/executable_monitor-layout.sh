@@ -16,16 +16,22 @@ EXT=$(xrandr | awk '/^HDMI[^ ]* connected/{print $1; exit}')
 INT=$(xrandr | awk '/^eDP[^ ]* connected/{print $1; exit}')
 [ -n "$EXT" ] || exit 2
 
-current=$(cat "$STATE" 2>/dev/null || echo scaled)
+# Fall back to scaled if the state file is missing, empty or corrupt.
+current=$(cat "$STATE" 2>/dev/null || true)
+case "$current" in scaled|native) ;; *) current=scaled ;; esac
 mode=${1:-$current}
 if [ "$mode" = toggle ]; then
   if [ "$current" = scaled ]; then mode=native; else mode=scaled; fi
 fi
 case "$mode" in scaled|native) ;; *) echo "usage: $0 [scaled|native|toggle]" >&2; exit 64 ;; esac
 
-# Remember the requested mode for the next login / i3 restart.
-mkdir -p "$(dirname "$STATE")"
-echo "$mode" > "$STATE"
+# Remember the requested mode for the next login / i3 restart. Write then rename
+# so a failed write (e.g. disk full) can't leave an empty file, and don't let it
+# stop the layout from being applied.
+if ! { mkdir -p "$(dirname "$STATE")" && echo "$mode" > "$STATE.tmp" && mv -f "$STATE.tmp" "$STATE"; }; then
+  echo "$0: could not save mode to $STATE" >&2
+  rm -f "$STATE.tmp" || true
+fi
 
 # Reverse PRIME (on-demand mode): NVIDIA ignores scale transforms on sink
 # outputs (the monitor would show only a cropped corner), so force native.
