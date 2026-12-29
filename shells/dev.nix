@@ -10,6 +10,7 @@ with pkgs; [
   tree-sitter
   lazydocker
   lua
+  lua-language-server
   markdownlint-cli
 
   # Git

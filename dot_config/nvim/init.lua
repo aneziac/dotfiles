@@ -25,8 +25,6 @@ vim.opt.listchars = {
 
 -- Behavior
 vim.opt.breakindent = true
-vim.opt.spell = true
-vim.opt.spelllang = 'en_us'
 vim.opt.ignorecase = true -- Case insensitive search unless \C or capital letters in search term
 vim.opt.smartcase = true
 vim.opt.undofile = true
@@ -47,6 +45,22 @@ vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagn
 vim.keymap.set('n', '<leader>tw', function() vim.wo.wrap = not vim.wo.wrap end, { desc = 'Toggle Wrap' })
 vim.keymap.set('n', '<leader>e', '<cmd>edit<CR>', { desc = 'Reload current file' })
 
+vim.diagnostic.config({
+  virtual_text = true,
+  underline = true,
+})
+
+vim.opt.spell = false
+vim.opt.spelllang = 'en_us'
+
+vim.keymap.set("n", "<leader>td", function()
+  vim.diagnostic.config({ virtual_text = not vim.diagnostic.config().virtual_text })
+end, { desc = "Toggle diagnostics virtual text" })
+
+vim.keymap.set("n", "<leader>ts", function()
+  vim.opt.spell = not vim.opt.spell
+end, { desc = "Toggle spell check" })
+
 vim.keymap.set('n', '<leader>so', function()
   vim.fn.system('chezmoi apply')
   vim.cmd('source $MYVIMRC')
@@ -59,7 +73,7 @@ end, { desc = 'Reload config' })
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking text',
   group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
-  callback = function() vim.highlight.on_yank() end,
+  callback = function() vim.hl.hl_op() end,
 })
 
 vim.api.nvim_create_autocmd("BufWritePre", {

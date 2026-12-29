@@ -1,3 +1,4 @@
+-- For proof assistants, i.e. Rocq and Lean
 vim.pack.add({
   { src = 'https://github.com/tomtomjhj/coq-lsp.nvim' },
   { src = 'https://github.com/whonore/Coqtail' },
@@ -11,7 +12,23 @@ vim.g.coqtail_nomap = 1      -- don't install Coqtail's <leader>c mappings
 vim.g.coqtail_tagfunc = 0    -- keep your coq.ctags <C-]>; don't let Coqtail override tagfunc
 
 vim.diagnostic.config{ update_in_insert = true }
-vim.g.lean_config = { mappings = true }
+vim.g.lean_config = {
+  infoview = {
+    orientation = "vertical",
+  },
+  goal_markers = {
+    unsolved = '✗',     -- shown inline in incomplete proofs
+    accomplished = '✓', -- shown in the sign column for completed proofs
+  },
+}
+
+local leanMap = function(lhs, rhs, desc)
+  vim.keymap.set("n", lhs, rhs, { desc = desc })
+end
+
+leanMap('<leader>Li', '<cmd>LeanInfoviewToggle<cr>', 'Lean: Toggle Info View')
+leanMap('<leader>Lr', '<cmd>LeanRestartFile<cr>', 'Lean: restart file')
+leanMap('<leader>L\\', '<cmd>LeanAbbreviationsReverseLookup<cr>', 'Lean: lookup abbreviation')
 
 require("coq-lsp").setup({})
 

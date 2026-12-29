@@ -17,5 +17,5 @@ with pkgs; [
   opam
 
   # Lean (lean4 bundles LSP)
-  lean4
+  elan
 ]

@@ -17,6 +17,7 @@ require('which-key').setup({
     { '<leader>m', group = 'Marks' },
     { '<leader>a', group = 'AI' },
     { '<leader>C', group = 'Coq' },
+    { '<leader>L', group = 'Lean' },
     { '<leader>j', group = 'Jupyter' },
     { '<leader>z', group = 'Folding' },
   },
