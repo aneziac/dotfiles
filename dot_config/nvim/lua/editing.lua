@@ -2,6 +2,7 @@ vim.pack.add({
   { src = 'https://github.com/folke/sidekick.nvim' },
   { src = 'https://github.com/folke/snacks.nvim' },
   { src = 'https://github.com/saghen/blink.cmp' },
+  { src = 'https://github.com/saghen/blink.lib' },
   { src = 'https://github.com/windwp/nvim-autopairs' },
   { src = 'https://github.com/kylechui/nvim-surround' },
   { src = 'https://github.com/nvim-mini/mini.nvim' },
@@ -51,8 +52,6 @@ require('mini.ai').setup({
 })
 
 -- Sidekick
-vim.lsp.config('copilot', {})
-vim.lsp.enable('copilot')
 require('sidekick').setup({
   cli = {
     mux = {
@@ -60,35 +59,22 @@ require('sidekick').setup({
       enabled = true,
     },
   },
+  nes = {
+    enabled = false,
+  }
 })
 
-vim.keymap.set('n', '<leader>aa', function() require('sidekick.cli').toggle() end, { desc = 'Sidekick Toggle' })
-vim.keymap.set('n', '<leader>as', function() require('sidekick.cli').select() end, { desc = 'Select CLI Tool' })
-vim.keymap.set({'n', 'x'}, '<leader>at', function() require('sidekick.cli').send({ msg = '{this}' }) end, { desc = 'Send This' })
-vim.keymap.set('x', '<leader>av', function() require('sidekick.cli').send({ msg = '{selection}' }) end, { desc = 'Send Selection' })
-vim.keymap.set('n', '<leader>af', function() require('sidekick.cli').send({ msg = '{file}' }) end, { desc = 'Send File' })
+vim.keymap.set('n',        '<leader>aa', function() require('sidekick.cli').toggle()                      end, { desc = 'Sidekick Toggle' })
+vim.keymap.set('n',        '<leader>as', function() require('sidekick.cli').select()                      end, { desc = 'Select CLI Tool' })
+vim.keymap.set({'n', 'x'}, '<leader>at', function() require('sidekick.cli').send({ msg = '{this}' })      end, { desc = 'Send This' })
+vim.keymap.set('x',        '<leader>av', function() require('sidekick.cli').send({ msg = '{selection}' }) end, { desc = 'Send Selection' })
+vim.keymap.set('n',        '<leader>af', function() require('sidekick.cli').send({ msg = '{file}' })      end, { desc = 'Send File' })
 
 -- Blink
-require('blink.cmp').setup({
-  fuzzy = {
-    implementation = "lua"
-  },
-  keymap = {
-    ['<C-n>'] = { 'select_next', 'fallback' },
-    ['<C-p>'] = { 'select_prev', 'fallback' },
-    ['<C-y>'] = { 'accept', 'fallback' },
-    ['<C-space>'] = { 'show', 'fallback' },
-    ["<Tab>"] = {
-      "snippet_forward",
-      function() return require("sidekick").nes_jump_or_apply() end,
-      function() return vim.lsp.inline_completion.get() end,
-      "fallback",
-    },
-  },
-  sources = {
-    default = { 'lsp', 'path', 'buffer' },
-  },
-})
+local cmp = require('blink.cmp')
+cmp.build():pwait()
+cmp.setup()
+-- Default Keybinds: https://main.cmp.saghen.dev/configuration/keymap.html
 
 -- Snacks
 local Snacks = require('snacks')

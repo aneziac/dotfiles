@@ -31,10 +31,13 @@ local languages = {
   'zig',
   'toml',
   'html',
-  'css'
+  'css',
+  'lean',
 }
 
 require('nvim-treesitter').install(languages)
+-- :lua print(vim.inspect(require('nvim-treesitter').get_installed()))
+-- :lua print(vim.inspect(require('nvim-treesitter').get_available()))
 
 vim.api.nvim_create_autocmd('FileType', {
   callback = function(args)

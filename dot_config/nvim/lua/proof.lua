@@ -1,6 +1,7 @@
 vim.pack.add({
   { src = 'https://github.com/tomtomjhj/coq-lsp.nvim' },
   { src = 'https://github.com/whonore/Coqtail' },
+  { src = 'https://github.com/Julian/lean.nvim' },
 })
 
 -- See https://github.com/tomtomjhj/coq-lsp.nvim for Coqtail config
@@ -8,6 +9,9 @@ vim.g.loaded_coqtail = 1     -- skip plugin/coqtail.vim (its commands + Python i
 vim.g.coqtail_supported = 1  -- correct var name; truthy avoids the "needs Python 3.6" warning
 vim.g.coqtail_nomap = 1      -- don't install Coqtail's <leader>c mappings
 vim.g.coqtail_tagfunc = 0    -- keep your coq.ctags <C-]>; don't let Coqtail override tagfunc
+
+vim.diagnostic.config{ update_in_insert = true }
+vim.g.lean_config = { mappings = true }
 
 require("coq-lsp").setup({})
 
